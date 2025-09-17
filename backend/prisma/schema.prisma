@@ -1,0 +1,82 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Hospital {
+  id           String     @id @default(uuid())
+  name         String
+  logo         String?
+  contact      String
+  location     String?
+  license      String?
+  accreditation String?
+  departments  Department[]
+  patients     Patient[]
+  staff        Staff[]
+  createdAt    DateTime @default(now())
+}
+
+model Department {
+  id         String   @id @default(uuid())
+  name       String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id])
+  hospitalId String
+}
+
+model Patient {
+  id          String   @id @default(uuid())
+  firstName   String
+  lastName    String
+  dob         DateTime
+  insuranceId String?
+  hospital   Hospital @relation(fields: [hospitalId], references: [id])
+  hospitalId String
+  visits     Visit[]
+}
+
+model Visit {
+  id        String   @id @default(uuid())
+  type      String   // outpatient or inpatient
+  notes     String?
+  patient   Patient  @relation(fields: [patientId], references: [id])
+  patientId String
+}
+
+model Staff {
+  id        String   @id @default(uuid())
+  name      String
+  role      String
+  departmentId String?
+  hospital   Hospital @relation(fields: [hospitalId], references: [id])
+  hospitalId String
+}
+
+model Billing {
+  id        String   @id @default(uuid())
+  patient   Patient  @relation(fields: [patientId], references: [id])
+  patientId String
+  amount    Float
+  status    String   // pending, paid, cancelled
+}
+
+model InsuranceClaim {
+  id        String   @id @default(uuid())
+  patient   Patient  @relation(fields: [patientId], references: [id])
+  patientId String
+  claimNo   String
+  status    String   // submitted, approved, denied
+}
+
+model RadiologyReport {
+  id        String   @id @default(uuid())
+  patient   Patient  @relation(fields: [patientId], references: [id])
+  patientId String
+  type      String   // x-ray, mri, ct, etc.
+  findings  String
+  createdAt DateTime @default(now())
+}
